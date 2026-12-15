@@ -1,0 +1,70 @@
+name: Build overlay app
+
+on:
+  push:
+    branches: [main]
+    paths: ['overlay/**', '.github/workflows/overlay.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: overlay
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Build macOS (universal, ad-hoc signed)
+        if: runner.os == 'macOS'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npx electron-builder --mac dir --universal --publish never
+          APP="$(ls -d dist/mac-universal/*.app)"
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" dist/Stage-Timer-Overlay-mac.zip
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win nsis portable --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overlay-${{ runner.os }}
+          path: |
+            overlay/dist/*.zip
+            overlay/dist/*.exe
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: overlay-latest
+          name: Stage Timer Overlay (latest)
+          make_latest: true
+          body: |
+            Transparent, always-on-top window for Stage Timer screens.
+
+            **Mac:** download `Stage-Timer-Overlay-mac.zip`, unzip, move the app to Applications.
+            First launch: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway).
+
+            **Windows:** `Stage-Timer-Overlay-Setup.exe` (installer) or `Stage-Timer-Overlay-portable.exe` (no install).
+            If SmartScreen warns: More info → Run anyway.
+          files: out/*

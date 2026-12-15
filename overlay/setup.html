@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Stage Timer Overlay</title>
+<style>
+body{margin:0;background:#0f1216;color:#eceae5;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px}
+h1{font-size:24px;margin:0 0 8px}
+p{color:#a7aeb8;margin:0 0 14px}
+input{width:100%;box-sizing:border-box;min-height:46px;border-radius:10px;border:1px solid #2c323b;background:#0c0f12;color:#eceae5;padding:0 12px;font-size:15px}
+button{margin-top:12px;min-height:46px;width:100%;border:0;border-radius:10px;background:#ff3b5c;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#err{color:#ff9aab;min-height:20px;margin-top:8px}
+ul{color:#a7aeb8;padding-left:18px;margin:14px 0 0}
+kbd{background:#1f242b;border:1px solid #2c323b;border-radius:5px;padding:0 5px;color:#eceae5}
+a{color:#eceae5}
+</style>
+</head>
+<body>
+<h1>Paste a screen link</h1>
+<p>In Stage Timer open a session → right panel <b>Share &amp; project</b> → copy the <b>Transparent screen</b> (or any screen) link and paste it here.</p>
+<input id="u" placeholder="https://…#/s/…/view" autofocus>
+<button id="go">Show on top of everything</button>
+<div id="err"></div>
+<ul>
+  <li>Drag the timer to move it. Set its size and look in the admin panel (Look, fonts &amp; window size).</li>
+  <li><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> — click-through: lock it so clicks pass to apps below.</li>
+  <li><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> — hide / show. More in the tray / menu-bar icon.</li>
+</ul>
+<script>
+const o = window.stageOverlay, u = document.getElementById('u'), err = document.getElementById('err');
+o.getUrl().then(v => { if (v) u.value = v; });
+async function go() { err.textContent = ''; const r = await o.setUrl(u.value); if (!r.ok) err.textContent = r.error; }
+document.getElementById('go').onclick = go;
+u.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+</script>
+</body>
+</html>
