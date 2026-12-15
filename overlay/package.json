@@ -8,7 +8,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:mac": "electron-builder --mac dir --universal --publish never",
+    "dist:mac": "electron-builder --mac dir --arm64 --publish never && codesign --force --deep --sign - \"dist/mac-arm64/Stage Timer Overlay.app\"",
     "dist:win": "electron-builder --win nsis portable --x64 --publish never"
   },
   "devDependencies": {

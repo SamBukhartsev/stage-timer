@@ -1,12 +1,13 @@
-// Stage Timer Overlay — a transparent, frameless, always-on-top window that shows a Stage Timer screen.
+// Stage Timer Overlay — a fully transparent layer over a whole display, always on top of every app.
+// Clicks pass through to the apps below, except over the ⚙ button or while the layout is being edited.
 const { app, BrowserWindow, ipcMain, Menu, Tray, globalShortcut, nativeImage, shell, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const SITE = 'https://sambukhartsev.github.io/stage-timer/';
 const MAC = process.platform === 'darwin';
-let cfg = { url: '', bounds: null, clickThrough: false };
-let win = null, setupWin = null, tray = null;
+let cfg = { url: '', display: null, lock: false };
+let win = null, setupWin = null, tray = null, editing = false, hidden = false;
 
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function load() { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) }; } catch (e) {} }
@@ -27,39 +28,49 @@ function overlayUrl(u) {
 function adminUrl() {
   try { const x = new URL(cfg.url); x.search = ''; x.hash = x.hash.replace(/\/view.*$/, ''); return x.toString(); } catch (e) { return SITE; }
 }
-function onScreen(b) {
-  if (!b) return false;
-  return screen.getAllDisplays().some(d => { const a = d.workArea; return b.x < a.x + a.width - 40 && b.x + b.width > a.x + 40 && b.y < a.y + a.height - 40 && b.y + b.height > a.y; });
+function targetDisplay() {
+  const all = screen.getAllDisplays();
+  return all.find(d => d.id === cfg.display) || screen.getPrimaryDisplay();
+}
+function fit() {
+  if (!win) return;
+  const d = targetDisplay();
+  win.setBounds(d.bounds);
+}
+function passThrough(capture) {
+  if (!win) return;
+  const take = !cfg.lock && (capture || editing);
+  win.setIgnoreMouseEvents(!take, { forward: true });
+  if (MAC) win.setFocusable(take);
 }
 
 function openOverlay() {
   const url = overlayUrl(cfg.url);
   if (!url) return openSetup();
-  if (win) { win.loadURL(url); win.show(); return; }
-  const b = onScreen(cfg.bounds) ? cfg.bounds : { width: 520, height: 240 };
+  if (win) { win.loadURL(url); win.showInactive(); return; }
+  const d = targetDisplay();
   win = new BrowserWindow({
-    ...b, minWidth: 80, minHeight: 40,
+    ...d.bounds,
     frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
-    alwaysOnTop: true, resizable: true, maximizable: false, fullscreenable: false,
+    alwaysOnTop: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
+    skipTaskbar: true, focusable: false, enableLargerThanScreen: true,
     title: 'Stage Timer Overlay', icon: path.join(__dirname, 'icons', 'app.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
   win.setAlwaysOnTop(true, 'screen-saver');
-  if (MAC) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   win.loadURL(url);
   win.webContents.setWindowOpenHandler(({ url: u }) => { if (/^https:\/\//.test(u)) shell.openExternal(u); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, u) => { if (new URL(u).origin !== new URL(url).origin) { e.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
-  const keep = () => { if (win) { cfg.bounds = win.getBounds(); save(); } };
-  win.on('moved', keep); win.on('resized', keep);
   win.on('closed', () => { win = null; buildMenus(); });
-  applyClickThrough();
+  passThrough(false);
   buildMenus();
 }
 
 function openSetup() {
   if (setupWin) { setupWin.show(); setupWin.focus(); return; }
   setupWin = new BrowserWindow({
-    width: 560, height: 500, resizable: false, title: 'Stage Timer Overlay — screen link',
+    width: 580, height: 520, resizable: false, title: 'Stage Timer Overlay',
     icon: path.join(__dirname, 'icons', 'app.png'), backgroundColor: '#0f1216',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
@@ -67,46 +78,49 @@ function openSetup() {
   setupWin.loadFile(path.join(__dirname, 'setup.html'));
   setupWin.webContents.setWindowOpenHandler(({ url: u }) => { if (/^https:\/\//.test(u)) shell.openExternal(u); return { action: 'deny' }; });
   setupWin.on('closed', () => { setupWin = null; });
+  if (MAC) app.focus({ steal: true });
 }
 
-function applyClickThrough() {
-  if (win) win.setIgnoreMouseEvents(!!cfg.clickThrough, { forward: true });
+function setEditing(v) {
+  editing = !!v;
+  if (win) { win.webContents.send('edit', editing); passThrough(editing); if (editing) { win.setFocusable(true); win.focus(); } }
+  buildMenus();
 }
-function toggleClickThrough() { cfg.clickThrough = !cfg.clickThrough; save(); applyClickThrough(); buildMenus(); }
-function toggleShow() { if (!win) return openOverlay(); if (win.isVisible()) win.hide(); else win.showInactive(); buildMenus(); }
-function resetPosition() {
-  if (!win) return;
-  const a = screen.getPrimaryDisplay().workArea, s = win.getSize();
-  win.setBounds({ x: Math.round(a.x + (a.width - s[0]) / 2), y: Math.round(a.y + 40), width: s[0], height: s[1] });
+function toggleShow() {
+  if (!win) return openOverlay();
+  hidden = !hidden; if (hidden) win.hide(); else win.showInactive();
+  buildMenus();
 }
+function toggleLock() { cfg.lock = !cfg.lock; save(); passThrough(false); buildMenus(); }
 
 function template() {
+  const displays = screen.getAllDisplays();
   return [
+    { label: 'Edit layout (drag the timers)', type: 'checkbox', checked: editing, accelerator: 'CmdOrCtrl+Shift+E', click: () => setEditing(!editing) },
+    { label: hidden ? 'Show overlay' : 'Hide overlay', accelerator: 'CmdOrCtrl+Shift+H', click: toggleShow },
+    { label: 'Lock: ignore all clicks (hides ⚙)', type: 'checkbox', checked: !!cfg.lock, accelerator: 'CmdOrCtrl+Shift+L', click: toggleLock },
+    {
+      label: 'Show on display', submenu: displays.map((d, i) => ({
+        label: `${d.label || 'Display ' + (i + 1)} — ${d.size.width}×${d.size.height}`, type: 'radio', checked: targetDisplay().id === d.id,
+        click: () => { cfg.display = d.id; save(); fit(); },
+      })),
+    },
+    { type: 'separator' },
     { label: 'Change screen link…', click: openSetup },
-    { type: 'separator' },
-    { label: 'Click-through (lock in place)', type: 'checkbox', checked: !!cfg.clickThrough, accelerator: 'CmdOrCtrl+Shift+L', click: toggleClickThrough },
-    { label: win && win.isVisible() ? 'Hide overlay' : 'Show overlay', accelerator: 'CmdOrCtrl+Shift+H', click: toggleShow },
-    { label: 'Move to top centre', click: resetPosition },
-    { label: 'Reload', click: () => win && win.reload() },
-    { type: 'separator' },
     { label: 'Open admin panel in browser', click: () => shell.openExternal(adminUrl()) },
+    { label: 'Reload', click: () => win && win.reload() },
     { type: 'separator' },
     { label: 'Quit Stage Timer Overlay', role: 'quit' },
   ];
 }
 function buildMenus() {
-  const t = Menu.buildFromTemplate(template());
-  if (tray) tray.setContextMenu(t);
+  if (tray) tray.setContextMenu(Menu.buildFromTemplate(template()));
   if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: app.name, submenu: template() }, { role: 'editMenu' }]));
   else Menu.setApplicationMenu(null);
 }
 
-ipcMain.on('resize', (e, w, h) => {
-  if (!win || e.sender !== win.webContents) return;
-  w = Math.max(80, Math.min(6000, Math.round(+w || 0))); h = Math.max(40, Math.min(4000, Math.round(+h || 0)));
-  const b = win.getBounds(); if (b.width === w && b.height === h) return;
-  win.setBounds({ x: b.x, y: b.y, width: w, height: h }); cfg.bounds = win.getBounds(); save();
-});
+ipcMain.on('mouse', (e, capture) => { if (win && e.sender === win.webContents) passThrough(!!capture); });
+ipcMain.on('edit-state', (e, v) => { if (win && e.sender === win.webContents && editing !== !!v) { editing = !!v; passThrough(editing); buildMenus(); } });
 ipcMain.handle('get-url', () => cfg.url || '');
 ipcMain.handle('set-url', (e, u) => {
   if (!overlayUrl(u)) return { ok: false, error: 'This does not look like a Stage Timer screen link. Copy it from “Share & project” in the admin panel.' };
@@ -118,21 +132,21 @@ ipcMain.handle('set-url', (e, u) => {
 ipcMain.handle('site', () => SITE);
 
 if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => { if (win) win.showInactive(); else openSetup(); });
+app.on('second-instance', () => { if (win) { hidden = false; win.showInactive(); } else openSetup(); });
 
 app.whenReady().then(() => {
   load();
-  const img = MAC
-    ? nativeImage.createFromPath(path.join(__dirname, 'icons', 'trayTemplate.png'))
-    : nativeImage.createFromPath(path.join(__dirname, 'icons', 'tray-win.png'));
+  const img = nativeImage.createFromPath(path.join(__dirname, 'icons', MAC ? 'trayTemplate.png' : 'tray-win.png'));
   if (MAC) img.setTemplateImage(true);
   tray = new Tray(img); tray.setToolTip('Stage Timer Overlay');
-  if (!MAC) tray.on('click', toggleShow);
-  globalShortcut.register('CmdOrCtrl+Shift+L', toggleClickThrough);
+  if (!MAC) tray.on('click', () => tray.popUpContextMenu());
+  globalShortcut.register('CmdOrCtrl+Shift+E', () => setEditing(!editing));
   globalShortcut.register('CmdOrCtrl+Shift+H', toggleShow);
+  globalShortcut.register('CmdOrCtrl+Shift+L', toggleLock);
+  screen.on('display-metrics-changed', fit); screen.on('display-added', () => { fit(); buildMenus(); }); screen.on('display-removed', () => { fit(); buildMenus(); });
   buildMenus();
   if (cfg.url) openOverlay(); else openSetup();
 });
-app.on('window-all-closed', () => { /* keep running in the tray / menu bar */ });
+app.on('window-all-closed', () => { /* keep running in the menu bar / tray */ });
 app.on('activate', () => { if (!win) openOverlay(); });
 app.on('will-quit', () => globalShortcut.unregisterAll());

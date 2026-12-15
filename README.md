@@ -1,6 +1,6 @@
 # Stage Timer
 
-**Live:** https://sambukhartsev.github.io/stage-timer/ · **Overlay app (Mac/Windows):** https://github.com/SamBukhartsev/stage-timer/releases/tag/overlay-latest
+**Hosting:** Netlify (private repo). `firebase-config.js` is not in git — Netlify writes it at deploy time from environment variables (`scripts/write-firebase-config.mjs`). For local testing copy `firebase-config.example.js` to `firebase-config.js`.
 
 Firebase project: `stage-timer-b3d30` (Google + Anonymous sign-in, Firestore in me-west1 / Tel Aviv).
 
@@ -53,4 +53,4 @@ Anyone signed in (guests included) who knows a session id can open and edit it �
 ## Transparent overlay
 
 - **Transparent screen link** (right panel): `…/?clear=1#/s/<id>/view` — no background, only digits and text. Works as an OBS / vMix *Browser Source*.
-- **Stage Timer Overlay** (`overlay/`): Electron app with a transparent, frameless, always-on-top window. Paste a screen link; drag to move; Ctrl/⌘+Shift+L = click-through, Ctrl/⌘+Shift+H = hide/show. GitHub Actions builds Mac (universal) and Windows on every push to `overlay/` and publishes them to the `overlay-latest` release.
+- **Stage Timer Overlay** (`overlay/`): Electron app — a fully transparent layer over a whole display, always on top; clicks pass through to the apps below. Timers sit where the session's screen layout puts them. Ctrl/⌘+Shift+E = edit layout (drag timers), Ctrl/⌘+Shift+H = hide/show, Ctrl/⌘+Shift+L = lock. Windows build: GitHub Actions. Mac build (on a Mac): `cd overlay && npm install && npm run dist:mac`.

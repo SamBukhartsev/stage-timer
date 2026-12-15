@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <title>Stage Timer</title>
-<meta name="description" content="Stage timer for events: a control panel with a running order of timed slots, and synced countdown / count-up screens on any device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1216'/%3E%3Ccircle cx='32' cy='35' r='19' fill='none' stroke='%232c323b' stroke-width='6'/%3E%3Cpath d='M32 16a19 19 0 1 1-17 27' fill='none' stroke='%23ff3b5c' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='27' y='5' width='10' height='6' fill='%23eceae5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Inter:wght@400;700&family=JetBrains+Mono:wght@500;800&family=Roboto+Mono:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;700&family=Bebas+Neue&family=Rubik:wght@500;800&family=Montserrat:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;800&family=Roboto+Mono:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;700&family=Bebas+Neue&family=Rubik:wght@500;800&family=Montserrat:wght@600;800&family=Manrope:wght@600;800&family=Heebo:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f1216;--pn:#171b21;--pn2:#1f242b;--ln:#2c323b;--ink:#eceae5;--mu:#8e96a1;--ac:#ff3b5c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Heebo,'Noto Sans SC',system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button,.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
 button:hover,.btn:hover{border-color:#4a525d}
@@ -28,19 +28,18 @@ a{color:var(--ink)}
 h2{font-size:18px;margin:0;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* header */
 #top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--pn);position:sticky;top:0;z-index:4}
 #brand{font-size:20px;font-weight:800;text-decoration:none;display:flex;align-items:center;gap:8px}
 #dot{width:10px;height:10px;border-radius:50%;background:var(--mu);flex:none}
 #dot.ok{background:#4be08f}#dot.err{background:var(--ac)}
 #stat{color:var(--mu);font-size:13px}
 #sname{max-width:320px;flex:1 1 180px;font-weight:700}
+#lang{width:auto;min-height:40px;padding:0 8px;font-size:14px}
 #acct{display:flex;align-items:center;gap:8px}
 #acct img{width:32px;height:32px;border-radius:50%}
 #acct .who{font-size:13px;color:var(--mu);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #banner{padding:10px 16px;background:#3a1620;color:#ffd5dd;font-size:14px}
 
-/* home */
 #home{max-width:1100px;margin:0 auto;padding:28px 16px 60px}
 #home h1{font-size:40px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
 #home .lead{color:var(--mu);margin:0 0 22px;max-width:60ch}
@@ -53,15 +52,15 @@ h2{font-size:18px;margin:0;font-weight:800}
 .ss .r .btn{flex:1}
 #empty{color:var(--mu)}
 
-/* admin */
 main{max-width:1320px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 .ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .ph .bt{display:flex;gap:8px;flex-wrap:wrap}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px}
 .tc{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px;display:grid;gap:10px;margin-bottom:16px}
 .tc.run{border-color:var(--ac)}
 .pv{border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#20252c 0 25%,#161a1f 0 50%) 0 0/16px 16px;display:flex;justify-content:center}
-.pv .tile{width:100%;max-height:260px}
+.pv .tile{width:100%;max-height:220px;position:relative}
 .f2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .f2>input:not([type=checkbox]),.f2>select{flex:1 1 160px}
 .f2>button{flex:none}
@@ -76,137 +75,153 @@ summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:
 .sty label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
 .sty label.chk{display:flex;color:var(--ink)}
 .ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ft a{font-weight:700;margin-right:auto}
+.ft a{font-weight:700;margin-inline-end:auto}
 .dng{color:#ff9aab}
 .dng.arm{background:var(--ac);color:#fff;border-color:var(--ac)}
-#addT,#addC{border-style:dashed}
-aside{display:grid;gap:16px;align-self:start}
-@media(min-width:980px){aside{position:sticky;top:76px}}
-.box{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px}
-#slots{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.sl{display:grid;grid-template-columns:34px minmax(0,1fr) 96px;gap:6px 8px;align-items:center;padding:8px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2)}
-.sl.cur{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac)}
-.sl .no{font-weight:800;color:var(--mu);text-align:center}
-.sl.cur .no{color:var(--ac)}
-.sl .nt{grid-column:2/4}
-.sl .bs{grid-column:1/4;display:flex;gap:6px}
-.sl .bs button{flex:1;padding:0 6px;min-height:40px}
-.sl .go{flex:2}
-.sl.cur .go{background:var(--ac);border-color:var(--ac);color:#fff}
-#addS{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 150px}
-#addS input[name=n],#addS button{grid-column:1/3}
-#tot{color:var(--mu);font-size:13px}
-.lk{display:grid;gap:6px;margin-bottom:12px}
-.lk b{font-size:14px}
-.lk .f2 input{font-size:13px;color:var(--mu)}
-.pj{display:flex;gap:8px;flex-wrap:wrap}
-.pj button{flex:1 1 160px}
-#nf{max-width:600px;margin:60px auto;padding:0 16px;text-align:center}
+#addRow button{flex:1;border-style:dashed}
+#allBtn.on{background:var(--pn2);border-color:var(--ac);color:var(--ink)}
 
-/* display */
-html.dsp,html.dsp body{background:#000;height:100%}
-#dsp{position:fixed;inset:0;display:flex;flex-wrap:wrap;background:#000}
-#dsp .tile{flex:1 1 0;height:100%}
-.tile{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:2cqh 3cqw;gap:1cqh}
-.tile div{line-height:1.05;max-width:100%;overflow-wrap:anywhere}
-.tile .num{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap;line-height:1}
-.tile .ttl{font-weight:700}
-.tile .msg{font-weight:600}
-#dctl{position:fixed;top:6px;right:6px;z-index:5;opacity:0;transition:opacity .2s}
-html.dsp body:hover #dctl,#dctl:focus-within,#dctl.on{opacity:1}
-#gear{min-height:40px;width:40px;padding:0;background:rgba(20,24,30,.85);border-radius:50%;font-size:18px}
-#dpan{position:absolute;right:0;top:46px;width:min(280px,90vw);max-height:80vh;overflow:auto;background:#171b21;border:1px solid var(--ln);border-radius:12px;padding:10px;display:grid;gap:8px;font-size:14px}
-#dpan .btn,#dpan button{min-height:40px}
-#dmsg{color:#ffb3c0;margin:0;font-size:13px}
-html.clear,html.clear body,html.clear #dsp{background:transparent!important}
-html.ovl #dsp{-webkit-app-region:drag;app-region:drag}
-html.ovl #dctl{-webkit-app-region:no-drag;app-region:no-drag}
-html.clear #gear{background:rgba(20,24,30,.55)}
+/* layout editor (admin) */
+#lay{margin-bottom:16px}
+#stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#20252c 0 25%,#161a1f 0 50%) 0 0/16px 16px;touch-action:none}
 </style>
 </head>
 <body>
 
 <header id="top">
   <a id="brand" href="#/"><span id="dot"></span>Stage Timer</a>
-  <input id="sname" class="hid" aria-label="Session name" placeholder="Session name">
-  <span id="stat">Connecting…</span>
+  <input id="sname" class="hid" data-ta="sessionName" data-tp="sessionName">
+  <span id="stat"></span>
   <span class="sp"></span>
+  <select id="lang" data-ta="language"></select>
   <div id="acct"></div>
 </header>
 <div id="banner" class="hid"></div>
 
 <section id="home" class="hid">
-  <h1>Your sessions</h1>
-  <p class="lead">Each session is one event: its timers, running order and screens. Open a session to run it, or start a new one.</p>
+  <h1 data-t="homeTitle"></h1>
+  <p class="lead" data-t="homeLead"></p>
   <div class="hb">
-    <button id="newS" class="pri">+ New session</button>
-    <button id="newD" class="hid">+ New from defaults</button>
+    <button id="newS" class="pri" data-t="newS"></button>
+    <button id="newD" class="hid" data-t="newD"></button>
   </div>
   <p id="tplNote" class="note" style="margin:-8px 0 16px"></p>
   <div id="list"></div>
-  <p id="empty" class="hid">No sessions yet — press “+ New session”.</p>
+  <p id="empty" class="hid" data-t="empty"></p>
 </section>
 
 <div id="adm" class="hid">
 <main>
 <section>
-  <div class="ph"><h2>Timers</h2><span class="sp"></span><a id="allLink" target="_blank" rel="noopener" href="#">All timers on one screen ↗</a></div>
+  <div class="box" id="lay">
+    <div class="ph"><h2 data-t="layout"></h2><span class="sp"></span><button id="autoArr" data-t="autoArr"></button></div>
+    <div id="stage"></div>
+    <p class="note" data-t="layoutNote"></p>
+  </div>
+  <div class="ph"><h2 data-t="timers"></h2><button id="allBtn" class="pri"></button><span class="sp"></span><a id="allLink" target="_blank" rel="noopener" href="#" data-t="allOnOne"></a></div>
   <div id="timers"></div>
-  <div class="f2"><button id="addT" style="flex:1">+ Add timer</button><button id="addC" style="flex:1">+ Add clock (real time)</button></div>
-  <p class="note">Every timer has its own screen link — open it on any device: laptop, phone, stage monitor. Keyboard: Space = start/pause program timers, ← → = previous / next slot.</p>
+  <div class="f2" id="addRow"><button id="addT" data-t="addT"></button><button id="addC" data-t="addC"></button></div>
+  <p class="note" data-t="timersNote"></p>
 </section>
-<aside>
+<aside style="display:grid;gap:16px;align-self:start">
   <section class="box">
-    <div class="ph"><h2>Running order</h2><span id="tot"></span><span class="sp"></span>
-      <div class="bt"><button id="prev">← Prev</button><button id="pall">▶ / ⏸</button><button id="next">Next →</button></div>
+    <div class="ph"><h2 data-t="order"></h2><span id="tot" class="note" style="margin:0"></span><span class="sp"></span>
+      <div class="bt"><button id="prev" data-t="prev"></button><button id="pall"></button><button id="next" data-t="next"></button></div>
     </div>
     <ol id="slots"></ol>
     <form id="addS">
-      <input name="t" placeholder="Topic or speaker" required>
-      <input name="d" placeholder="Min, 10 or 7:30" required>
-      <input name="n" placeholder="Note (optional)">
-      <button>+ Add slot</button>
+      <input name="t" data-tp="topicPh" required>
+      <input name="d" data-tp="minPh" required>
+      <input name="n" data-tp="notePh">
+      <button data-t="addS"></button>
     </form>
-    <p class="note">Slots drive the timers that have “Follows running order” ticked.</p>
+    <p class="note" data-t="slotsNote"></p>
   </section>
   <section class="box">
-    <div class="ph"><h2>Share & project</h2></div>
-    <div class="lk"><b>Admin panel link — edit this session from any device</b>
-      <div class="f2"><input id="admUrl" readonly aria-label="Admin link"><button data-copy="admUrl">Copy</button><a class="btn" id="admOpen" target="_blank" rel="noopener" href="#">Open ↗</a></div>
+    <div class="ph"><h2 data-t="share"></h2></div>
+    <div class="lk"><b data-t="admLink"></b>
+      <div class="f2"><input id="admUrl" readonly><button data-copy="admUrl" data-t="copy"></button><a class="btn" id="admOpen" target="_blank" rel="noopener" href="#">↗</a></div>
     </div>
-    <div class="lk"><b>Screen link — all timers</b>
-      <div class="f2"><input id="dspUrl" readonly aria-label="Screen link"><button data-copy="dspUrl">Copy</button><a class="btn" id="dspOpen" target="_blank" rel="noopener" href="#">Open ↗</a></div>
+    <div class="lk"><b data-t="scrLink"></b>
+      <div class="f2"><input id="dspUrl" readonly><button data-copy="dspUrl" data-t="copy"></button><a class="btn" id="dspOpen" target="_blank" rel="noopener" href="#">↗</a></div>
     </div>
-    <div class="lk"><b>Transparent screen — only digits & text (OBS browser source, overlay app)</b>
-      <div class="f2"><input id="clrUrl" readonly aria-label="Transparent screen link"><button data-copy="clrUrl">Copy</button><a class="btn" id="clrOpen" target="_blank" rel="noopener" href="#">Open ↗</a></div>
+    <div class="lk"><b data-t="clrLink"></b>
+      <div class="f2"><input id="clrUrl" readonly><button data-copy="clrUrl" data-t="copy"></button><a class="btn" id="clrOpen" target="_blank" rel="noopener" href="#">↗</a></div>
     </div>
-    <p class="note">For a transparent window on top of everything on Mac or Windows: <a id="ovlGet" target="_blank" rel="noopener" href="#">download Stage Timer Overlay ↗</a> and paste the screen link into it.</p>
-    <p class="note">Anyone with a link can see — and with the admin link, edit — this session. Keep links private.</p>
+    <p class="note" data-t="ovlNote"></p>
+    <p class="note" data-t="linkNote"></p>
     <div class="pj" style="margin-top:12px">
-      <button id="saveTpl">Save as my template</button>
-      <button id="resetTpl" class="hid">Reset to my template</button>
-      <button id="resetAll" class="dng">Reset all</button>
+      <button id="saveTpl"></button>
+      <button id="resetTpl" class="hid" data-t="resetTpl"></button>
+      <button id="resetAll" class="dng" data-t="resetAll"></button>
     </div>
     <p id="pjMsg" class="note"></p>
   </section>
 </aside>
 </main>
 </div>
+<style>
+#slots{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.sl{display:grid;grid-template-columns:34px minmax(0,1fr) 96px;gap:6px 8px;align-items:center;padding:8px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2)}
+.sl.cur{border-color:var(--ac);box-shadow:inset 4px 0 0 var(--ac)}
+[dir=rtl] .sl.cur{box-shadow:inset -4px 0 0 var(--ac)}
+.sl .no{font-weight:800;color:var(--mu);text-align:center}
+.sl.cur .no{color:var(--ac)}
+.sl .nt{grid-column:2/4}
+.sl .bs{grid-column:1/4;display:flex;gap:6px}
+.sl .bs button{flex:1;padding:0 6px;min-height:40px}
+.sl .go{flex:2}
+.sl.cur .go{background:var(--ac);border-color:var(--ac);color:#fff;cursor:default}
+#addS{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 150px}
+#addS input[name=n],#addS button{grid-column:1/3}
+.lk{display:grid;gap:6px;margin-bottom:12px}
+.lk b{font-size:14px}
+.lk .f2 input{font-size:13px;color:var(--mu)}
+.pj{display:flex;gap:8px;flex-wrap:wrap}
+.pj button{flex:1 1 160px}
+#nf{max-width:600px;margin:60px auto;padding:0 16px;text-align:center}
+</style>
 
-<div id="nf" class="hid"><h2>Session not found</h2><p class="note">It may have been deleted, or the link is incomplete.</p><p><a class="btn" href="#/">Go to start page</a></p></div>
+<div id="nf" class="hid"><h2 data-t="notFoundStat"></h2><p class="note" data-t="nfNote"></p><p><a class="btn" href="#/" data-t="goStart"></a></p></div>
 
+<style>
+html.dsp,html.dsp body{background:#000;height:100%}
+#dsp{position:fixed;inset:0;background:#000;touch-action:none}
+.lay{position:relative}
+.lay .tile{position:absolute}
+.tile{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:2cqh 3cqw;gap:1cqh}
+.tile div{line-height:1.05;max-width:100%;overflow-wrap:anywhere}
+.tile .num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;line-height:1;direction:ltr}
+.tile .ttl{font-weight:600}
+.tile .msg{font-weight:500}
+.tile .rz{display:none;position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#ff3b5c 50%)}
+.edit .tile{outline:2px dashed rgba(255,59,92,.85);outline-offset:-2px;cursor:move}
+.edit .tile .rz{display:block}
+.edit .tile.drag{outline-style:solid;z-index:3}
+#dctl{position:fixed;top:6px;right:6px;z-index:5;opacity:0;transition:opacity .2s}
+html.dsp body:hover #dctl,#dctl:focus-within,#dctl.on,html.editing #dctl{opacity:1}
+#gear{min-height:40px;width:40px;padding:0;background:rgba(20,24,30,.85);border-radius:50%;font-size:18px}
+#dpan{position:absolute;right:0;top:46px;width:min(280px,90vw);max-height:80vh;overflow:auto;background:#171b21;border:1px solid var(--ln);border-radius:12px;padding:10px;display:grid;gap:8px;font-size:14px}
+#dpan .btn,#dpan button{min-height:40px}
+#dmsg{color:#ffb3c0;margin:0;font-size:13px}
+#doneEdit{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6}
+html.clear,html.clear body,html.clear #dsp{background:transparent!important}
+html.clear #gear{background:rgba(20,24,30,.6)}
+</style>
 <div id="dview" class="hid">
-  <div id="dsp"></div>
-  <div id="dctl"><button id="gear" aria-label="Screen settings">⚙</button>
+  <div id="dsp" class="lay"></div>
+  <div id="dctl"><button id="gear">⚙</button>
     <div id="dpan" class="hid">
-      <b>Timers on this screen</b>
+      <b data-t="onScreen"></b>
       <div id="dlist"></div>
-      <button id="pipBtn" class="hid">Pop out — always on top</button>
-      <button id="fsBtn">Full screen</button>
-      <a class="btn" id="toAdm" target="_blank" rel="noopener" href="#">Open admin panel</a>
+      <button id="editBtn" data-t="editLayout"></button>
+      <button id="pipBtn" class="hid" data-t="pip"></button>
+      <button id="fsBtn" data-t="fs"></button>
+      <a class="btn" id="toAdm" target="_blank" rel="noopener" href="#" data-t="openAdm"></a>
       <p id="dmsg"></p>
     </div>
   </div>
+  <button id="doneEdit" class="pri hid" data-t="doneLayout"></button>
 </div>
 
 <script type="module" src="app.js"></script>
