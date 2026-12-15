@@ -1,5 +1,9 @@
 # Stage Timer
 
+**Live:** https://sambukhartsev.github.io/stage-timer/ · **Overlay app (Mac/Windows):** https://github.com/SamBukhartsev/stage-timer/releases/tag/overlay-latest
+
+Firebase project: `stage-timer-b3d30` (Google + Anonymous sign-in, Firestore in me-west1 / Tel Aviv).
+
 Synced stage timers for events: an admin panel with a running order of timed slots, and countdown / count-up screens that open on any device and any browser.
 
 - **No sign-in:** you get a working session right away (saved under an anonymous account in this browser).
@@ -11,7 +15,7 @@ Without `firebase-config.js` filled in, the site runs in *demo mode* (data stays
 
 ## 1. Firebase (once, ~5 min)
 
-Use a **new** Firebase project for this app (so its rules don't touch other projects).
+(Already done for this repo — kept for reference.) Use a **new** Firebase project for this app (so its rules don't touch other projects).
 
 1. <https://console.firebase.google.com> → **Add project** → name it `stage-timer` (Analytics not needed).
 2. **Build → Authentication → Get started → Sign-in method**: enable **Google** and **Anonymous**.
@@ -41,3 +45,12 @@ Use a **new** Firebase project for this app (so its rules don't touch other proj
 - `users/{uid}` — `{ template: { timers, slots } }`
 
 Anyone signed in (guests included) who knows a session id can open and edit it — the id is a random 16-character string, so treat links as private.
+
+## Clock blocks
+
+“+ Add clock (real time)” adds a live clock. Pick its time zone per block (default Asia/Jerusalem, or a fixed GMT+2); the last zone you choose is saved to your account (`users/{uid}.tz`) and used for new clocks.
+
+## Transparent overlay
+
+- **Transparent screen link** (right panel): `…/?clear=1#/s/<id>/view` — no background, only digits and text. Works as an OBS / vMix *Browser Source*.
+- **Stage Timer Overlay** (`overlay/`): Electron app with a transparent, frameless, always-on-top window. Paste a screen link; drag to move; Ctrl/⌘+Shift+L = click-through, Ctrl/⌘+Shift+H = hide/show. GitHub Actions builds Mac (universal) and Windows on every push to `overlay/` and publishes them to the `overlay-latest` release.

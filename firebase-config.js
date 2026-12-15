@@ -1,10 +1,9 @@
-// Firebase console → Project settings (gear) → General → Your apps → Web app → "SDK setup and configuration" → Config.
-// Paste your values below. These keys are meant to be public; your data is protected by firestore.rules.
+// Firebase web config for the stage-timer-b3d30 project (public by design; data is protected by firestore.rules).
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyD0UY03XLAppa3xBPyRPitq2EmBxjGcEvQ",
+  authDomain: "stage-timer-b3d30.firebaseapp.com",
+  projectId: "stage-timer-b3d30",
+  storageBucket: "stage-timer-b3d30.firebasestorage.app",
+  messagingSenderId: "984304666064",
+  appId: "1:984304666064:web:7a4d97b6e4f8b2457065d5",
 };
